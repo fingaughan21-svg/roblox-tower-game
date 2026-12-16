@@ -285,7 +285,28 @@ end
 
 ----------------------------------------------------------------------
 function TowerManager.Init()
-	Players.RespawnTime = 3
+	-- register buttons first so they work even if something below fails
+	Remotes.Handle("EnterTower", function(plr)
+		TowerManager.EnterTower(plr)
+		return { ok = true }
+	end)
+	Remotes.Handle("ReturnLobby", function(plr)
+		if plr:GetAttribute("InArena") then
+			return { ok = false, msg = "Can't leave during a disaster!" }
+		end
+		TowerManager.MoveTo(plr, 0)
+		return { ok = true }
+	end)
+	Remotes.Handle("Radio", function(plr)
+		if plr:GetAttribute("CurrentFloor") ~= ROOF then
+			return { ok = false, msg = "You need to reach the roof first!" }
+		end
+		return escape(plr)
+	end)
+
+	Remotes.Safe("RespawnTime", function()
+		Players.RespawnTime = 3
+	end)
 
 	local function setup(plr: Player)
 		plr:SetAttribute("CurrentFloor", 0)
@@ -333,36 +354,24 @@ function TowerManager.Init()
 			end)
 		end
 	end
-	onTouch("TowerPortal", function(plr)
+	-- (each pad set is hooked up separately so one bad part can't break the rest)
+	local function safeTouch(tag: string, fn: (Player) -> ())
+		Remotes.Safe("Touch " .. tag, function()
+			onTouch(tag, fn)
+		end)
+	end
+	safeTouch("TowerPortal", function(plr)
 		TowerManager.EnterTower(plr)
 	end)
-	onTouch("LockedPortal", function(plr)
+	safeTouch("LockedPortal", function(plr)
 		Remotes.Notify(plr, "🔒 This tower is COMING SOON! Beat Tower 1 first!", Color3.fromRGB(255, 120, 120))
 	end)
-	onTouch("LobbyPad", function(plr)
+	safeTouch("LobbyPad", function(plr)
 		if plr:GetAttribute("InArena") then
 			return
 		end
 		TowerManager.MoveTo(plr, 0)
 		Remotes.Notify(plr, "Back in the lobby! Your checkpoint is saved.", Color3.fromRGB(150, 255, 150))
-	end)
-
-	Remotes.Handle("EnterTower", function(plr)
-		TowerManager.EnterTower(plr)
-		return { ok = true }
-	end)
-	Remotes.Handle("ReturnLobby", function(plr)
-		if plr:GetAttribute("InArena") then
-			return { ok = false, msg = "Can't leave during a disaster!" }
-		end
-		TowerManager.MoveTo(plr, 0)
-		return { ok = true }
-	end)
-	Remotes.Handle("Radio", function(plr)
-		if plr:GetAttribute("CurrentFloor") ~= ROOF then
-			return { ok = false, msg = "You need to reach the roof first!" }
-		end
-		return escape(plr)
 	end)
 
 	-- Robux products that affect the tower
@@ -432,9 +441,14 @@ function TowerManager.EnterTower(plr: Player)
 	end
 	local p = PlayerData.Get(plr)
 	if not p then
+		Remotes.Notify(plr, "Still loading your save... try again in a second!", Color3.fromRGB(255, 220, 120))
 		return
 	end
 	local f = math.clamp(p.Checkpoint, 1, ROOF)
+	if f <= Config.FloorCount and not WorldBuilder.Floors[f] then
+		Remotes.Notify(plr, "Floor " .. f .. " failed to build - check the Output window for [Startup] errors.", Color3.fromRGB(255, 120, 120))
+		return
+	end
 	Remotes.Fire(plr, "Fx", { name = "Portal" })
 	TowerManager.MoveTo(plr, f)
 	if f == 1 then

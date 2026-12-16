@@ -2055,14 +2055,19 @@ local Monetization = require(script.Parent.Monetization)
 local TowerManager = require(script.Parent.TowerManager)
 local Leaderboard = require(script.Parent.Leaderboard)
 
-local _ = Remotes
-WorldBuilder.Build()
-PlayerData.Init()
-Monetization.Init()
-TowerManager.Init()
-Leaderboard.Init()
+-- Each system starts on its own: if one fails, the others still work and the
+-- error is printed in Output (and shown in-game when a button is pressed).
+Remotes.Safe("WorldBuilder", WorldBuilder.Build)
+Remotes.Safe("PlayerData", PlayerData.Init)
+Remotes.Safe("Monetization", Monetization.Init)
+Remotes.Safe("TowerManager", TowerManager.Init)
+Remotes.Safe("Leaderboard", Leaderboard.Init)
 
-print("[Survive Disaster Tower] server ready!")
+if #Remotes.StartupErrors == 0 then
+	print("[Survive Disaster Tower] server ready!")
+else
+	warn("[Survive Disaster Tower] started with " .. #Remotes.StartupErrors .. " error(s) - see [Startup] lines above")
+end
 ]]></string>
         </Properties>
       </Item>
@@ -2697,6 +2702,11 @@ local function onPlayerAdded(player: Player)
 				data = result
 				break
 			end
+			if RunService:IsStudio() then
+				-- usually "API access disabled" in Studio: don't keep the player waiting
+				warn("[PlayerData] couldn't load save (enable Studio API access to test saving):", result)
+				break
+			end
 			task.wait(attempt)
 		end
 	end
@@ -2915,6 +2925,20 @@ Remotes.ClientReady = clientFx
 
 local handlers: { [string]: (Player, any) -> any } = {}
 
+-- Startup errors are collected here and shown to players, so a problem is
+-- visible in-game instead of silently breaking buttons.
+Remotes.StartupErrors = {} :: { string }
+
+function Remotes.Safe(label: string, fn: () -> ()): boolean
+	local ok, err = pcall(fn)
+	if not ok then
+		local msg = label .. ": " .. tostring(err)
+		table.insert(Remotes.StartupErrors, msg)
+		warn("[Startup] FAILED " .. msg)
+	end
+	return ok
+end
+
 function Remotes.Handle(action: string, fn: (Player, any) -> any)
 	handlers[action] = fn
 end
@@ -2925,7 +2949,10 @@ request.OnServerInvoke = function(player: Player, action: any, arg: any)
 	end
 	local fn = handlers[action]
 	if not fn then
-		return { ok = false, msg = "Unknown action" }
+		if #Remotes.StartupErrors > 0 then
+			return { ok = false, msg = "Server error - " .. Remotes.StartupErrors[1] }
+		end
+		return { ok = false, msg = "Server is still starting, try again in a moment!" }
 	end
 	local ok, result = pcall(fn, player, arg)
 	if not ok then
@@ -3241,7 +3268,28 @@ end
 
 ----------------------------------------------------------------------
 function TowerManager.Init()
-	Players.RespawnTime = 3
+	-- register buttons first so they work even if something below fails
+	Remotes.Handle("EnterTower", function(plr)
+		TowerManager.EnterTower(plr)
+		return { ok = true }
+	end)
+	Remotes.Handle("ReturnLobby", function(plr)
+		if plr:GetAttribute("InArena") then
+			return { ok = false, msg = "Can't leave during a disaster!" }
+		end
+		TowerManager.MoveTo(plr, 0)
+		return { ok = true }
+	end)
+	Remotes.Handle("Radio", function(plr)
+		if plr:GetAttribute("CurrentFloor") ~= ROOF then
+			return { ok = false, msg = "You need to reach the roof first!" }
+		end
+		return escape(plr)
+	end)
+
+	Remotes.Safe("RespawnTime", function()
+		Players.RespawnTime = 3
+	end)
 
 	local function setup(plr: Player)
 		plr:SetAttribute("CurrentFloor", 0)
@@ -3289,36 +3337,24 @@ function TowerManager.Init()
 			end)
 		end
 	end
-	onTouch("TowerPortal", function(plr)
+	-- (each pad set is hooked up separately so one bad part can't break the rest)
+	local function safeTouch(tag: string, fn: (Player) -> ())
+		Remotes.Safe("Touch " .. tag, function()
+			onTouch(tag, fn)
+		end)
+	end
+	safeTouch("TowerPortal", function(plr)
 		TowerManager.EnterTower(plr)
 	end)
-	onTouch("LockedPortal", function(plr)
+	safeTouch("LockedPortal", function(plr)
 		Remotes.Notify(plr, "🔒 This tower is COMING SOON! Beat Tower 1 first!", Color3.fromRGB(255, 120, 120))
 	end)
-	onTouch("LobbyPad", function(plr)
+	safeTouch("LobbyPad", function(plr)
 		if plr:GetAttribute("InArena") then
 			return
 		end
 		TowerManager.MoveTo(plr, 0)
 		Remotes.Notify(plr, "Back in the lobby! Your checkpoint is saved.", Color3.fromRGB(150, 255, 150))
-	end)
-
-	Remotes.Handle("EnterTower", function(plr)
-		TowerManager.EnterTower(plr)
-		return { ok = true }
-	end)
-	Remotes.Handle("ReturnLobby", function(plr)
-		if plr:GetAttribute("InArena") then
-			return { ok = false, msg = "Can't leave during a disaster!" }
-		end
-		TowerManager.MoveTo(plr, 0)
-		return { ok = true }
-	end)
-	Remotes.Handle("Radio", function(plr)
-		if plr:GetAttribute("CurrentFloor") ~= ROOF then
-			return { ok = false, msg = "You need to reach the roof first!" }
-		end
-		return escape(plr)
 	end)
 
 	-- Robux products that affect the tower
@@ -3388,9 +3424,14 @@ function TowerManager.EnterTower(plr: Player)
 	end
 	local p = PlayerData.Get(plr)
 	if not p then
+		Remotes.Notify(plr, "Still loading your save... try again in a second!", Color3.fromRGB(255, 220, 120))
 		return
 	end
 	local f = math.clamp(p.Checkpoint, 1, ROOF)
+	if f <= Config.FloorCount and not WorldBuilder.Floors[f] then
+		Remotes.Notify(plr, "Floor " .. f .. " failed to build - check the Output window for [Startup] errors.", Color3.fromRGB(255, 120, 120))
+		return
+	end
 	Remotes.Fire(plr, "Fx", { name = "Portal" })
 	TowerManager.MoveTo(plr, f)
 	if f == 1 then
@@ -3414,6 +3455,7 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Remotes = require(script.Parent.Remotes)
 
 local WorldBuilder = {}
 
@@ -4098,17 +4140,20 @@ end
 
 ----------------------------------------------------------------------
 function WorldBuilder.Build()
-	buildLighting()
-	buildLobby()
+	-- each piece is built separately so one problem can't stop the rest
+	Remotes.Safe("Lighting", buildLighting)
+	Remotes.Safe("Lobby", buildLobby)
 	local tower = Instance.new("Model")
 	tower.Name = "Tower"
 	tower.Parent = workspace
 	for f = 1, Config.FloorCount do
-		WorldBuilder.Floors[f] = buildFloor(tower, f)
+		Remotes.Safe("Floor " .. f, function()
+			WorldBuilder.Floors[f] = buildFloor(tower, f)
+		end)
 	end
-	buildRoof(tower)
-	-- kill-plane safety net far below
-	workspace.FallenPartsDestroyHeight = -200
+	Remotes.Safe("Roof", function()
+		buildRoof(tower)
+	end)
 end
 
 return WorldBuilder

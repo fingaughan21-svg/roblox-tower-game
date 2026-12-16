@@ -5,6 +5,7 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Remotes = require(script.Parent.Remotes)
 
 local WorldBuilder = {}
 
@@ -689,17 +690,20 @@ end
 
 ----------------------------------------------------------------------
 function WorldBuilder.Build()
-	buildLighting()
-	buildLobby()
+	-- each piece is built separately so one problem can't stop the rest
+	Remotes.Safe("Lighting", buildLighting)
+	Remotes.Safe("Lobby", buildLobby)
 	local tower = Instance.new("Model")
 	tower.Name = "Tower"
 	tower.Parent = workspace
 	for f = 1, Config.FloorCount do
-		WorldBuilder.Floors[f] = buildFloor(tower, f)
+		Remotes.Safe("Floor " .. f, function()
+			WorldBuilder.Floors[f] = buildFloor(tower, f)
+		end)
 	end
-	buildRoof(tower)
-	-- kill-plane safety net far below
-	workspace.FallenPartsDestroyHeight = -200
+	Remotes.Safe("Roof", function()
+		buildRoof(tower)
+	end)
 end
 
 return WorldBuilder

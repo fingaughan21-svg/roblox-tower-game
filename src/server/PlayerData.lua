@@ -488,6 +488,11 @@ local function onPlayerAdded(player: Player)
 				data = result
 				break
 			end
+			if RunService:IsStudio() then
+				-- usually "API access disabled" in Studio: don't keep the player waiting
+				warn("[PlayerData] couldn't load save (enable Studio API access to test saving):", result)
+				break
+			end
 			task.wait(attempt)
 		end
 	end

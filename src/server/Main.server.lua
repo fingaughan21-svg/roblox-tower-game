@@ -6,11 +6,16 @@ local Monetization = require(script.Parent.Monetization)
 local TowerManager = require(script.Parent.TowerManager)
 local Leaderboard = require(script.Parent.Leaderboard)
 
-local _ = Remotes
-WorldBuilder.Build()
-PlayerData.Init()
-Monetization.Init()
-TowerManager.Init()
-Leaderboard.Init()
+-- Each system starts on its own: if one fails, the others still work and the
+-- error is printed in Output (and shown in-game when a button is pressed).
+Remotes.Safe("WorldBuilder", WorldBuilder.Build)
+Remotes.Safe("PlayerData", PlayerData.Init)
+Remotes.Safe("Monetization", Monetization.Init)
+Remotes.Safe("TowerManager", TowerManager.Init)
+Remotes.Safe("Leaderboard", Leaderboard.Init)
 
-print("[Survive Disaster Tower] server ready!")
+if #Remotes.StartupErrors == 0 then
+	print("[Survive Disaster Tower] server ready!")
+else
+	warn("[Survive Disaster Tower] started with " .. #Remotes.StartupErrors .. " error(s) - see [Startup] lines above")
+end

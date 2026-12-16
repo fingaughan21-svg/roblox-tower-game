@@ -26,6 +26,20 @@ Remotes.ClientReady = clientFx
 
 local handlers: { [string]: (Player, any) -> any } = {}
 
+-- Startup errors are collected here and shown to players, so a problem is
+-- visible in-game instead of silently breaking buttons.
+Remotes.StartupErrors = {} :: { string }
+
+function Remotes.Safe(label: string, fn: () -> ()): boolean
+	local ok, err = pcall(fn)
+	if not ok then
+		local msg = label .. ": " .. tostring(err)
+		table.insert(Remotes.StartupErrors, msg)
+		warn("[Startup] FAILED " .. msg)
+	end
+	return ok
+end
+
 function Remotes.Handle(action: string, fn: (Player, any) -> any)
 	handlers[action] = fn
 end
@@ -36,7 +50,10 @@ request.OnServerInvoke = function(player: Player, action: any, arg: any)
 	end
 	local fn = handlers[action]
 	if not fn then
-		return { ok = false, msg = "Unknown action" }
+		if #Remotes.StartupErrors > 0 then
+			return { ok = false, msg = "Server error - " .. Remotes.StartupErrors[1] }
+		end
+		return { ok = false, msg = "Server is still starting, try again in a moment!" }
 	end
 	local ok, result = pcall(fn, player, arg)
 	if not ok then

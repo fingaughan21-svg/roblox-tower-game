@@ -1,19 +1,25 @@
--- Tiny UI kit: bubbly, bright, kid-friendly widgets with bouncy animations.
+-- Tiny UI kit: chunky dungeon-styled widgets (wood, iron, parchment, gold)
+-- with bouncy animations so it still feels playful.
 local TweenService = game:GetService("TweenService")
 local SoundService = game:GetService("SoundService")
 
 local UI = {}
 
-UI.Font = Enum.Font.FredokaOne
+UI.Font = Enum.Font.FredokaOne -- readable body text
+UI.TitleFont = Enum.Font.Fantasy -- carved/medieval headings
 UI.Colors = {
-	Gold = Color3.fromRGB(255, 205, 40),
-	Pink = Color3.fromRGB(255, 80, 170),
-	Blue = Color3.fromRGB(40, 170, 255),
-	Green = Color3.fromRGB(70, 220, 90),
-	Purple = Color3.fromRGB(140, 70, 255),
-	Red = Color3.fromRGB(255, 70, 70),
-	Dark = Color3.fromRGB(30, 20, 60),
-	Panel = Color3.fromRGB(45, 30, 90),
+	Gold = Color3.fromRGB(230, 175, 55),
+	Pink = Color3.fromRGB(175, 55, 105), -- ruby
+	Blue = Color3.fromRGB(55, 105, 175), -- sapphire
+	Green = Color3.fromRGB(60, 140, 70), -- emerald
+	Purple = Color3.fromRGB(115, 65, 150), -- amethyst
+	Red = Color3.fromRGB(170, 45, 40), -- crimson
+	Dark = Color3.fromRGB(32, 24, 18),
+	Panel = Color3.fromRGB(70, 50, 34), -- dark wood
+	Wood = Color3.fromRGB(110, 75, 45),
+	Iron = Color3.fromRGB(28, 24, 22),
+	Parchment = Color3.fromRGB(236, 216, 170),
+	Ink = Color3.fromRGB(60, 35, 20),
 }
 
 function UI.new(className: string, props: { [string]: any }, children: { Instance }?): any
@@ -85,8 +91,8 @@ function UI.Button(props: { text: string, color: Color3, size: UDim2, position: 
 		AutoButtonColor = false,
 		Parent = props.parent,
 	})
-	UI.Corner(12).Parent = btn
-	UI.Stroke(Color3.fromRGB(20, 10, 40), 3).Parent = btn
+	UI.Corner(8).Parent = btn
+	UI.Stroke(UI.Colors.Iron, 3).Parent = btn
 	UI.Gradient(props.color:Lerp(Color3.new(1, 1, 1), 0.25), props.color:Lerp(Color3.new(0, 0, 0), 0.2)).Parent = btn
 	local label = UI.Label({ Name = "Label", Size = UDim2.fromScale(0.9, 0.8), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Text = props.text, Parent = btn })
 	local _ = label
@@ -129,15 +135,19 @@ function UI.Window(parent: Instance, title: string, color: Color3, size: UDim2):
 		ZIndex = 5,
 		Parent = parent,
 	})
-	UI.Corner(20).Parent = win
-	UI.Stroke(Color3.fromRGB(15, 5, 30), 5).Parent = win
-	UI.Gradient(Color3.fromRGB(70, 45, 140), Color3.fromRGB(35, 20, 75)).Parent = win
+	UI.Corner(10).Parent = win
+	UI.Stroke(UI.Colors.Iron, 6).Parent = win
+	UI.Gradient(Color3.fromRGB(105, 74, 48), Color3.fromRGB(58, 40, 26)).Parent = win
+	local trim = UI.new("Frame", { Size = UDim2.new(1, -10, 1, -10), Position = UDim2.fromOffset(5, 5), BackgroundTransparency = 1, Parent = win })
+	UI.Corner(8).Parent = trim
+	UI.Stroke(UI.Colors.Gold, 2).Parent = trim
 	UI.new("UIScale", { Name = "PopScale", Parent = win })
 	UI.new("UISizeConstraint", { MaxSize = Vector2.new(760, 560), Parent = win })
 	local bar = UI.new("Frame", { Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = color, Parent = win })
-	UI.Corner(20).Parent = bar
-	UI.Gradient(color:Lerp(Color3.new(1, 1, 1), 0.3), color).Parent = bar
-	UI.Label({ Size = UDim2.new(1, -120, 0.8, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Text = title, Parent = bar })
+	UI.Corner(10).Parent = bar
+	UI.Gradient(color:Lerp(Color3.new(1, 1, 1), 0.15), color:Lerp(Color3.new(0, 0, 0), 0.35)).Parent = bar
+	UI.Stroke(UI.Colors.Iron, 3).Parent = bar
+	UI.Label({ Size = UDim2.new(1, -120, 0.8, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Text = title, Font = UI.TitleFont, TextColor3 = Color3.fromRGB(255, 225, 140), Parent = bar })
 	UI.Button({
 		text = "X",
 		color = UI.Colors.Red,

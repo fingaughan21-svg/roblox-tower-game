@@ -60,8 +60,8 @@ function Hud.Init(screen: ScreenGui, shop: any)
 	------------------------------------------------------------------
 	local function pill(y: number, emoji: string, color: Color3): (Frame, TextLabel)
 		local f = UI.new("Frame", { Size = UDim2.fromOffset(210, 50), Position = UDim2.fromOffset(14, y), BackgroundColor3 = Color3.new(1, 1, 1), Parent = gui })
-		UI.Corner(25).Parent = f
-		UI.Stroke(Color3.fromRGB(20, 10, 40), 3).Parent = f
+		UI.Corner(12).Parent = f
+		UI.Stroke(UI.Colors.Iron, 3).Parent = f
 		UI.Gradient(color:Lerp(Color3.new(1, 1, 1), 0.2), color:Lerp(Color3.new(0, 0, 0), 0.3)).Parent = f
 		UI.new("UIScale", { Parent = f })
 		UI.Label({ Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(4, 3), Text = emoji, Parent = f })
@@ -87,12 +87,12 @@ function Hud.Init(screen: ScreenGui, shop: any)
 	------------------------------------------------------------------
 	-- tower progress bar (left)
 	------------------------------------------------------------------
-	local bar = UI.new("Frame", { Size = UDim2.new(0, 30, 0.45, 0), Position = UDim2.new(0, 30, 0.58, 0), AnchorPoint = Vector2.new(0, 0.5), BackgroundColor3 = Color3.fromRGB(20, 15, 40), Parent = gui })
-	UI.Corner(15).Parent = bar
-	UI.Stroke(Color3.fromRGB(255, 255, 255), 2).Parent = bar
+	local bar = UI.new("Frame", { Size = UDim2.new(0, 30, 0.45, 0), Position = UDim2.new(0, 30, 0.58, 0), AnchorPoint = Vector2.new(0, 0.5), BackgroundColor3 = Color3.fromRGB(60, 55, 52), Parent = gui })
+	UI.Corner(6).Parent = bar
+	UI.Stroke(UI.Colors.Iron, 3).Parent = bar
 	local fill = UI.new("Frame", { Size = UDim2.fromScale(1, 0), Position = UDim2.fromScale(0, 1), AnchorPoint = Vector2.new(0, 1), BackgroundColor3 = Color3.new(1, 1, 1), Parent = bar })
-	UI.Corner(15).Parent = fill
-	UI.Gradient(Color3.fromRGB(255, 60, 60), Color3.fromRGB(60, 255, 120), -90).Parent = fill
+	UI.Corner(6).Parent = fill
+	UI.Gradient(Color3.fromRGB(200, 70, 20), Color3.fromRGB(255, 210, 90), -90).Parent = fill
 	for i = 1, Config.FloorCount do
 		UI.new("Frame", { Size = UDim2.new(1, 0, 0, 2), Position = UDim2.fromScale(0, 1 - i / ROOF), BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.6, BorderSizePixel = 0, Parent = bar })
 	end
@@ -134,20 +134,20 @@ function Hud.Init(screen: ScreenGui, shop: any)
 	-- round banner (top centre)
 	------------------------------------------------------------------
 	local banner = UI.new("Frame", { Size = UDim2.fromOffset(520, 96), Position = UDim2.new(0.5, 0, 0, 8), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = Color3.new(1, 1, 1), Visible = false, Parent = gui })
-	UI.Corner(18).Parent = banner
-	UI.Stroke(Color3.fromRGB(20, 10, 40), 4).Parent = banner
+	UI.Corner(10).Parent = banner
+	UI.Stroke(UI.Colors.Iron, 5).Parent = banner
 	local bannerGrad = UI.Gradient(Color3.fromRGB(80, 60, 160), Color3.fromRGB(40, 25, 90))
 	bannerGrad.Parent = banner
-	local bannerTitle = UI.Label({ Size = UDim2.new(1, -120, 0.5, 0), Position = UDim2.fromOffset(14, 6), Text = "", TextXAlignment = Enum.TextXAlignment.Left, Parent = banner })
+	local bannerTitle = UI.Label({ Size = UDim2.new(1, -120, 0.5, 0), Position = UDim2.fromOffset(14, 6), Text = "", Font = UI.TitleFont, TextXAlignment = Enum.TextXAlignment.Left, Parent = banner })
 	local bannerSub = UI.Label({ Size = UDim2.new(1, -120, 0.3, 0), Position = UDim2.new(0, 14, 0.58, 0), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(255, 240, 160), Parent = banner })
-	local timerCircle = UI.new("Frame", { Size = UDim2.fromOffset(84, 84), Position = UDim2.new(1, -8, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5), BackgroundColor3 = Color3.fromRGB(20, 10, 40), Parent = banner })
+	local timerCircle = UI.new("Frame", { Size = UDim2.fromOffset(84, 84), Position = UDim2.new(1, -8, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5), BackgroundColor3 = UI.Colors.Dark, Parent = banner })
 	UI.Corner(42).Parent = timerCircle
 	UI.Stroke(Color3.new(1, 1, 1), 3).Parent = timerCircle
 	local timerLabel = UI.Label({ Size = UDim2.fromScale(0.8, 0.7), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Text = "", Parent = timerCircle })
 	local timerScale = UI.new("UIScale", { Parent = timerCircle })
 
 	-- big centre text (countdowns, disaster names, colour calls)
-	local bigText = UI.Label({ Size = UDim2.fromScale(0.8, 0.14), Position = UDim2.fromScale(0.5, 0.32), AnchorPoint = Vector2.new(0.5, 0.5), Text = "", Visible = false, ZIndex = 12, Parent = gui })
+	local bigText = UI.Label({ Size = UDim2.fromScale(0.8, 0.14), Position = UDim2.fromScale(0.5, 0.32), AnchorPoint = Vector2.new(0.5, 0.5), Text = "", Font = UI.TitleFont, Visible = false, ZIndex = 12, Parent = gui })
 	local bigScale = UI.new("UIScale", { Parent = bigText })
 	local bigToken = 0
 	function Hud.BigText(text: string, color: Color3?, time: number?)
@@ -318,7 +318,7 @@ function Hud.Init(screen: ScreenGui, shop: any)
 	local notes = UI.new("Frame", { Size = UDim2.fromOffset(520, 300), Position = UDim2.new(0.5, 0, 0, 112), AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1, Parent = gui })
 	UI.new("UIListLayout", { Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = notes })
 	Net.On("Notify", function(p)
-		local note = UI.Label({ Size = UDim2.fromOffset(500, 34), Text = p.text, TextColor3 = p.color or Color3.new(1, 1, 1), BackgroundTransparency = 0.35, BackgroundColor3 = Color3.fromRGB(20, 10, 40), Parent = notes })
+		local note = UI.Label({ Size = UDim2.fromOffset(500, 34), Text = p.text, TextColor3 = p.color or Color3.new(1, 1, 1), BackgroundTransparency = 0.25, BackgroundColor3 = UI.Colors.Dark, Parent = notes })
 		UI.Corner(10).Parent = note
 		task.delay(3.5, function()
 			UI.Tween(note, 0.4, { TextTransparency = 1, BackgroundTransparency = 1 })
@@ -351,8 +351,8 @@ function Hud.Init(screen: ScreenGui, shop: any)
 	------------------------------------------------------------------
 	-- death screen
 	------------------------------------------------------------------
-	local death = UI.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(120, 0, 0), BackgroundTransparency = 0.5, Visible = false, ZIndex = 8, Parent = gui })
-	local deathTitle = UI.Label({ Size = UDim2.fromScale(0.8, 0.12), Position = UDim2.fromScale(0.5, 0.3), AnchorPoint = Vector2.new(0.5, 0.5), Text = "", ZIndex = 9, Parent = death })
+	local death = UI.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(60, 8, 4), BackgroundTransparency = 0.45, Visible = false, ZIndex = 8, Parent = gui })
+	local deathTitle = UI.Label({ Size = UDim2.fromScale(0.8, 0.12), Position = UDim2.fromScale(0.5, 0.3), AnchorPoint = Vector2.new(0.5, 0.5), Text = "", Font = UI.TitleFont, ZIndex = 9, Parent = death })
 	UI.Label({ Size = UDim2.fromScale(0.6, 0.06), Position = UDim2.fromScale(0.5, 0.42), AnchorPoint = Vector2.new(0.5, 0.5), Text = "Respawning on your floor... try again!", ZIndex = 9, Parent = death })
 	local reviveBtn = UI.Button({
 		text = "💖 REVIVE HERE",

@@ -440,8 +440,10 @@ function Kit.Stop(self: Ctx)
 	end
 	-- restore arena floor look
 	local af = self.floor.arenaFloor :: BasePart
-	af.Material = Enum.Material.SmoothPlastic
-	af.Color = Color3.fromRGB(70, 70, 90)
+	local baseMat = af:GetAttribute("BaseMaterial")
+	af.Material = (typeof(baseMat) == "string" and (Enum.Material :: any)[baseMat]) or Enum.Material.Slate
+	local baseColor = af:GetAttribute("BaseColor")
+	af.Color = typeof(baseColor) == "Color3" and baseColor or Color3.fromRGB(92, 86, 80)
 	af.CustomPhysicalProperties = nil
 	self.folder:Destroy()
 	self:Fx("Clear")

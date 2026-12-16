@@ -20,7 +20,7 @@ local function nameOf(userId: number): string
 end
 
 local MEDALS = { "🥇", "🥈", "🥉" }
-local ROW_COLORS = { Color3.fromRGB(255, 215, 0), Color3.fromRGB(220, 220, 230), Color3.fromRGB(230, 150, 80) }
+local ROW_COLORS = { Color3.fromRGB(150, 100, 0), Color3.fromRGB(95, 95, 105), Color3.fromRGB(140, 70, 30) }
 
 local function render(entries: { { name: string, wins: number } })
 	local list = WorldBuilder.Leaderboard
@@ -37,11 +37,11 @@ local function render(entries: { { name: string, wins: number } })
 		local row = Instance.new("TextLabel")
 		row.LayoutOrder = i
 		row.Size = UDim2.fromScale(1, 0.09)
-		row.BackgroundColor3 = i % 2 == 0 and Color3.fromRGB(40, 25, 80) or Color3.fromRGB(55, 35, 100)
-		row.Font = Enum.Font.FredokaOne
+		row.BackgroundColor3 = i % 2 == 0 and Color3.fromRGB(225, 203, 155) or Color3.fromRGB(236, 216, 170)
+		row.Font = Enum.Font.Fantasy
 		row.TextScaled = true
 		row.TextXAlignment = Enum.TextXAlignment.Left
-		row.TextColor3 = ROW_COLORS[i] or Color3.new(1, 1, 1)
+		row.TextColor3 = ROW_COLORS[i] or Color3.fromRGB(60, 35, 20)
 		row.Text = e and string.format("  %s #%d  %s  -  %d 🏆", MEDALS[i] or "", i, e.name, e.wins) or string.format("  #%d  ---", i)
 		row.Parent = list
 	end

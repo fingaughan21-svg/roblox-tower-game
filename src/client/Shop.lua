@@ -24,8 +24,8 @@ end
 
 local function card(parent: Instance, color: Color3, order: number): Frame
 	local c = UI.new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), LayoutOrder = order, Parent = parent })
-	UI.Corner(16).Parent = c
-	UI.Stroke(Color3.fromRGB(15, 5, 30), 3).Parent = c
+	UI.Corner(8).Parent = c
+	UI.Stroke(UI.Colors.Iron, 3).Parent = c
 	UI.Gradient(color:Lerp(Color3.new(1, 1, 1), 0.15), color:Lerp(Color3.new(0, 0, 0), 0.45)).Parent = c
 	return c
 end
@@ -36,7 +36,7 @@ function Shop.Init(gui: ScreenGui)
 	------------------------------------------------------------------
 	-- COIN SHOP
 	------------------------------------------------------------------
-	local shopWin, shopContent = UI.Window(gui, "🛒 COIN SHOP", UI.Colors.Green, UDim2.fromScale(0.62, 0.7))
+	local shopWin, shopContent = UI.Window(gui, "🛒 THE MERCHANT", UI.Colors.Green, UDim2.fromScale(0.62, 0.7))
 	local tabs = UI.new("Frame", { Size = UDim2.new(1, 0, 0, 48), BackgroundTransparency = 1, Parent = shopContent })
 	UI.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), Parent = tabs })
 	local pages = UI.new("Frame", { Size = UDim2.new(1, 0, 1, -58), Position = UDim2.fromOffset(0, 58), BackgroundTransparency = 1, Parent = shopContent })
@@ -189,7 +189,7 @@ function Shop.Init(gui: ScreenGui)
 	------------------------------------------------------------------
 	-- DAILY REWARD
 	------------------------------------------------------------------
-	local dailyWin, dailyContent = UI.Window(gui, "🎁 DAILY REWARD", UI.Colors.Blue, UDim2.fromScale(0.6, 0.5))
+	local dailyWin, dailyContent = UI.Window(gui, "🎁 DAILY TREASURE", UI.Colors.Blue, UDim2.fromScale(0.6, 0.5))
 	local dayRow = UI.new("Frame", { Size = UDim2.new(1, 0, 0.55, 0), BackgroundTransparency = 1, Parent = dailyContent })
 	UI.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8), Parent = dayRow })
 	local dayCards = {}
@@ -229,7 +229,7 @@ function Shop.Init(gui: ScreenGui)
 		local nextDay = math.min(streak + (ready and 1 or 0), #Config.DailyRewards)
 		for d, c in dayCards do
 			local stroke = c:FindFirstChildOfClass("UIStroke") :: UIStroke
-			stroke.Color = d == nextDay and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(15, 5, 30)
+			stroke.Color = d == nextDay and UI.Colors.Gold or UI.Colors.Iron
 			stroke.Thickness = d == nextDay and 5 or 3
 		end
 		if ready then
@@ -251,12 +251,12 @@ function Shop.Init(gui: ScreenGui)
 	local box = UI.new("TextBox", {
 		Size = UDim2.new(1, 0, 0, 56),
 		Position = UDim2.fromOffset(0, 54),
-		BackgroundColor3 = Color3.fromRGB(240, 240, 255),
+		BackgroundColor3 = UI.Colors.Parchment,
 		Font = UI.Font,
 		TextScaled = true,
 		PlaceholderText = "Type code here...",
 		Text = "",
-		TextColor3 = Color3.fromRGB(40, 20, 80),
+		TextColor3 = UI.Colors.Ink,
 		ClearTextOnFocus = false,
 		Parent = codesContent,
 	})

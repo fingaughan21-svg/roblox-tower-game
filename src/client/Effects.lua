@@ -382,16 +382,49 @@ function Effects.Init(screen: ScreenGui, shop: any)
 	end)
 
 	------------------------------------------------------------------
-	-- VIP door: solid for everyone, see-through + walkable for VIPs
+	-- torches & braziers flicker (only lights near the camera, for speed)
+	------------------------------------------------------------------
+	task.spawn(function()
+		while true do
+			task.wait(0.09)
+			local camPos = camera.CFrame.Position
+			for _, light in CollectionService:GetTagged("TorchLight") do
+				local l = light :: PointLight
+				local holder = l.Parent
+				if holder and holder:IsA("BasePart") and (holder.Position - camPos).Magnitude < 140 then
+					local base = l:GetAttribute("Base") or 1.4
+					l.Brightness = base * (0.82 + math.random() * 0.3)
+				end
+			end
+		end
+	end)
+
+	------------------------------------------------------------------
+	-- VIP gate: a solid golden portcullis for everyone; for VIPs it rises
+	-- (locally) so they can walk into the Royal Vault.
 	------------------------------------------------------------------
 	local lastVipPrompt = 0
+	local gateRaised = false
+	local function setGate(raised: boolean)
+		if raised == gateRaised then
+			return
+		end
+		gateRaised = raised
+		local offset = Vector3.new(0, raised and 13 or -13, 0)
+		for _, tag in { "VIPDoor", "VIPGateBar" } do
+			for _, p in CollectionService:GetTagged(tag) do
+				local bp = p :: BasePart
+				UI.Tween(bp, 1.4, { CFrame = bp.CFrame + offset }, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+			end
+		end
+	end
 	local function setupDoor(door: BasePart)
 		local function refresh()
 			local vip = player:GetAttribute("VIP") == true
 			door.CanCollide = not vip
-			door.Transparency = vip and 0.8 or 0.2
+			setGate(vip)
 		end
-		refresh()
+		task.delay(1, refresh) -- wait for the gate bars to replicate
 		player:GetAttributeChangedSignal("VIP"):Connect(refresh)
 		door.Touched:Connect(function(hit)
 			local char = player.Character

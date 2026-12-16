@@ -83,15 +83,15 @@ function Config.FloorReward(floor: number): number
 end
 
 -- Each floor gets its own bright theme colour (cycles through this list)
-Config.FloorColors = {
-	Color3.fromRGB(0, 200, 255),
-	Color3.fromRGB(255, 60, 160),
-	Color3.fromRGB(120, 255, 80),
-	Color3.fromRGB(255, 170, 0),
-	Color3.fromRGB(170, 90, 255),
-	Color3.fromRGB(255, 80, 80),
-	Color3.fromRGB(0, 255, 200),
-	Color3.fromRGB(255, 240, 60),
+Config.FloorColors = { -- heraldic banner colours
+	Color3.fromRGB(150, 28, 34), -- crimson
+	Color3.fromRGB(40, 60, 150), -- royal blue
+	Color3.fromRGB(30, 110, 60), -- emerald
+	Color3.fromRGB(110, 40, 130), -- purple
+	Color3.fromRGB(190, 120, 20), -- amber
+	Color3.fromRGB(20, 110, 120), -- teal
+	Color3.fromRGB(170, 70, 20), -- rust
+	Color3.fromRGB(60, 60, 70), -- iron
 }
 
 ----------------------------------------------------------------------
@@ -188,8 +188,8 @@ end
 
 -- Future towers shown as locked portals in the lobby
 Config.FutureTowers = {
-	{ name = "TOWER 2", subtitle = "Volcano Spire", color = Color3.fromRGB(255, 80, 0) },
-	{ name = "TOWER 3", subtitle = "Space Station", color = Color3.fromRGB(120, 80, 255) },
+	{ name = "TOWER II", subtitle = "Volcano Spire", color = Color3.fromRGB(255, 80, 0) },
+	{ name = "TOWER III", subtitle = "Sky Fortress", color = Color3.fromRGB(120, 80, 255) },
 }
 
 ----------------------------------------------------------------------
